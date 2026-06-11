@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de Oportunidades de Mercado — Unicomer Honduras</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --crimson:#A6192E; --crimson-dark:#7E0E20; --navy:#16284A; --navy-2:#1E3A6E;
+  --bg:#EEF1F5; --card:#FFFFFF; --ink:#1A2233; --muted:#6B7486; --line:#E2E6ED;
+  --green:#3D9B57; --teal:#67B26F; --yellow:#E8B62C; --orange:#E07B2A; --red:#CE3B4D;
+  --blue:#2E6BB5; --purple:#5B3E96; --gray:#9AA3B2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;padding-bottom:64px}
+/* ===== Header ===== */
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;position:sticky;top:0;z-index:50}
+.logo{display:flex;flex-direction:column;line-height:1}
+.logo b{font-size:30px;letter-spacing:-1px;color:var(--crimson);font-style:italic}
+.logo span{font-size:8.5px;letter-spacing:2.5px;color:var(--navy);text-transform:uppercase;margin-top:2px}
+.titles h1{font-size:21px;color:var(--navy);letter-spacing:.3px;text-transform:uppercase;font-weight:800}
+.titles p{color:var(--crimson);font-weight:600;font-size:13.5px}
+.filters{margin-left:auto;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.fgroup{display:flex;flex-direction:column;gap:3px}
+.fgroup label{font-size:11px;font-weight:700;color:var(--ink)}
+.fgroup select{padding:5px 8px;border:1px solid #C8CFDA;border-radius:5px;background:#fff;font-size:12px;min-width:130px;color:var(--ink)}
+.btn-clear{padding:6px 12px;border:1px solid #C8CFDA;border-radius:6px;background:#F4F6F9;cursor:pointer;font-size:12px;font-weight:600;color:var(--ink)}
+.btn-clear:hover{background:#E9EDF3}
+.fecha{text-align:right;font-size:11px;color:var(--muted)}
+.fecha b{display:block;font-size:13px;color:var(--ink)}
+/* ===== KPIs ===== */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:14px 20px 4px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px 14px;display:flex;gap:11px;align-items:center;box-shadow:0 1px 2px rgba(22,40,74,.05)}
+.kpi .ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0}
+.kpi h4{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink);font-weight:700;line-height:1.25}
+.kpi .val{font-size:22px;font-weight:800;color:var(--navy);line-height:1.1}
+.kpi .val small{font-size:11px;color:var(--muted);font-weight:600}
+/* ===== Layout ===== */
+main{padding:10px 20px;display:none}
+main.active{display:block}
+.grid{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 1px 2px rgba(22,40,74,.05)}
+.card h3{font-size:13px;font-weight:800;text-transform:uppercase;color:var(--navy);letter-spacing:.3px;margin-bottom:2px}
+.card h3 em{color:var(--crimson);font-style:normal}
+.card h3 em.p{color:var(--purple)}
+.card .sub{font-size:11px;color:var(--muted);margin-bottom:8px}
+.chartbox{position:relative}
+/* ===== Tables ===== */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--navy);color:#fff;padding:7px 8px;text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+th.r,td.r{text-align:right}
+td{padding:6px 8px;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:#F5F7FB}
+tr.total td{background:var(--navy);color:#fff;font-weight:800;border:0}
+.tag{display:inline-block;padding:2.5px 8px;border-radius:4px;color:#fff;font-size:10.5px;font-weight:700;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+/* legend chips */
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--ink);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:5px}
+/* ===== Strategic panel ===== */
+.strat{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.strat .head{background:var(--crimson);color:#fff;padding:9px 14px;font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.3px}
+.strat .body{background:#fff;padding:10px 14px}
+.strat table td{padding:5px 4px}
+/* ===== Nav ===== */
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--navy);display:flex;z-index:60}
+nav button{flex:1;background:transparent;border:0;border-left:1px solid rgba(255,255,255,.15);color:#D7DEEA;padding:13px 6px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.3px;text-transform:uppercase}
+nav button:first-child{flex:0 0 56px;font-size:16px}
+nav button.on{background:var(--crimson);color:#fff}
+nav button:hover:not(.on){background:rgba(255,255,255,.08)}
+@media(max-width:900px){nav button{font-size:9.5px;padding:11px 3px}.titles h1{font-size:16px}}
+.note{font-size:11px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><b>MKT</b><span>Marketing Total<br>Inteligencia de Mercados</span></div>
+  <div class="titles">
+    <h1>Tablero de Oportunidades de Mercado</h1>
+    <p>Análisis por municipio — Honduras</p>
+  </div>
+  <div class="filters">
+    <div class="fgroup"><label>Departamento</label><select id="fDep"><option value="">Todas</option></select></div>
+    <div class="fgroup"><label>Clasificación</label><select id="fClas"><option value="">Todas</option></select></div>
+    <div class="fgroup"><label>Tipo de mercado</label><select id="fTipo"><option value="">Todas</option></select></div>
+    <button class="btn-clear" id="btnClear">🗑️ Limpiar filtros</button>
+    <div class="fecha">Fecha de actualización<b id="fecha"></b></div>
+  </div>
+</header>
+
+<div class="kpis" id="kpis"></div>
+
+<!-- ============ TAB 1: VISIÓN GENERAL ============ -->
+<main id="tab1" class="active">
+  <div class="grid" style="grid-template-columns:1.25fr 1fr 1fr">
+    <div class="card">
+      <h3>Oportunidad y espacio por municipio</h3>
+      <div class="sub">Color: Opportunity Score &nbsp;|&nbsp; Tamaño: Opportunity Gap Cualitativo</div>
+      <div class="chartbox" style="height:330px"><canvas id="chMap"></canvas></div>
+      <div class="legend">
+        <b style="font-size:10.5px">OPPORTUNITY SCORE:</b>
+        <span><i class="dot" style="background:var(--green)"></i>80 o más</span>
+        <span><i class="dot" style="background:var(--teal)"></i>70–79</span>
+        <span><i class="dot" style="background:var(--yellow)"></i>60–69</span>
+        <span><i class="dot" style="background:var(--orange)"></i>50–59</span>
+        <span><i class="dot" style="background:var(--red)"></i>Menos de 50</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Top 10 municipios por <em>Opportunity Gap Cualitativo</em></h3>
+      <div class="chartbox" style="height:360px"><canvas id="chTopGap"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Top 10 municipios por <em class="p">presión competitiva (CQI)</em></h3>
+      <div class="chartbox" style="height:360px"><canvas id="chTopCQI"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1.5fr .9fr 1.1fr;margin-top:12px">
+    <div class="card">
+      <h3>Matriz estratégica: atractivo vs saturación</h3>
+      <div class="sub">Tamaño: Opportunity Gap Cualitativo &nbsp;|&nbsp; Color: Diagnóstico Estratégico</div>
+      <div class="chartbox" style="height:300px"><canvas id="chMatrix"></canvas></div>
+      <div class="legend" id="legDiag"></div>
+    </div>
+    <div class="card">
+      <h3>Distribución por diagnóstico estratégico</h3>
+      <div class="chartbox" style="height:260px"><canvas id="chDonut"></canvas></div>
+      <div class="legend" id="legDonut" style="flex-direction:column;gap:5px"></div>
+    </div>
+    <div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <h3 style="padding:12px 14px 0">Resumen por departamento</h3>
+        <div style="max-height:250px;overflow:auto;margin-top:8px">
+          <table id="tblDep"></table>
+        </div>
+      </div>
+      <div class="strat" style="margin-top:12px">
+        <div class="head">Distribución estratégica de mercados</div>
+        <div class="body"><table id="tblStrat"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h3>Detalle de mercados (Top 15 por Opportunity Gap Cualitativo)</h3>
+    <div style="overflow:auto;margin-top:8px"><table id="tblDetalle"></table></div>
+  </div>
+</main>
+
+<!-- ============ TAB 2: ATRACTIVO ============ -->
+<main id="tab2">
+  <div class="grid" style="grid-template-columns:1.2fr 1fr">
+    <div class="card">
+      <h3>Ranking de atractivo — <em>Opportunity Score</em></h3>
+      <div class="sub">Top 20 municipios según puntaje compuesto (0–100)</div>
+      <div class="chartbox" style="height:520px"><canvas id="chRankScore"></canvas></div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Score vs población</h3>
+        <div class="sub">Tamaño: población &nbsp;|&nbsp; Color: clasificación</div>
+        <div class="chartbox" style="height:240px"><canvas id="chScorePob"></canvas></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>Mercados por clasificación</h3>
+        <div class="chartbox" style="height:200px"><canvas id="chClas"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Componentes del atractivo por mercado</h3>
+    <div style="overflow:auto;margin-top:8px"><table id="tblAtractivo"></table></div>
+  </div>
+</main>
+
+<!-- ============ TAB 3: COMPETENCIA ============ -->
+<main id="tab3">
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <h3>Presión competitiva — <em class="p">CQI por municipio (Top 15)</em></h3>
+      <div class="chartbox" style="height:400px"><canvas id="chCQIRank"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Composición de la competencia (Top 15 por competidores)</h3>
+      <div class="sub">Cadenas nacionales vs competidores regionales/locales</div>
+      <div class="chartbox" style="height:400px"><canvas id="chCompMix"></canvas></div>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr;margin-top:12px">
+    <div class="card">
+      <h3>Saturación vs presión competitiva</h3>
+      <div class="sub">Eje X: saturación retail (1–10) | Eje Y: CQI | Tamaño: total retail</div>
+      <div class="chartbox" style="height:300px"><canvas id="chSatCQI"></canvas></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <h3 style="padding:12px 14px 0">Intensidad competitiva por mercado</h3>
+      <div style="max-height:330px;overflow:auto;margin-top:8px"><table id="tblComp"></table></div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ TAB 4: PRIORIZACIÓN ============ -->
+<main id="tab4">
+  <div class="grid" style="grid-template-columns:1.2fr 1fr">
+    <div class="card">
+      <h3>Mapa de priorización: gap cualitativo vs score</h3>
+      <div class="sub">Arriba-derecha = alta prioridad (atractivo alto + espacio sin capturar)</div>
+      <div class="chartbox" style="height:340px"><canvas id="chPrio"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Top 12 prioridades de expansión</h3>
+      <div class="sub">Ordenado por Opportunity Gap Cualitativo</div>
+      <div class="chartbox" style="height:340px"><canvas id="chPrioBar"></canvas></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Plan de priorización — detalle</h3>
+    <div style="overflow:auto;margin-top:8px"><table id="tblPrio"></table></div>
+  </div>
+</main>
+
+<!-- ============ TAB 5: COBERTURA ============ -->
+<main id="tab5">
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)" id="kpiCob"></div>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr;margin-top:12px">
+    <div class="card">
+      <h3>Share Unicomer por municipio (mercados con presencia)</h3>
+      <div class="chartbox" style="height:420px"><canvas id="chShare"></canvas></div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Cobertura por departamento</h3>
+        <div class="sub">Tiendas Unicomer vs total retail</div>
+        <div class="chartbox" style="height:240px"><canvas id="chCobDep"></canvas></div>
+      </div>
+      <div class="card" style="margin-top:12px;padding:0;overflow:hidden">
+        <h3 style="padding:12px 14px 0">Mercados sin presencia Unicomer</h3>
+        <div class="sub" style="padding:0 14px">Ordenados por Opportunity Score</div>
+        <div style="max-height:200px;overflow:auto;margin-top:6px"><table id="tblSinPres"></table></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<nav>
+  <button class="on" data-home>🏠</button>
+  <button class="on" data-tab="tab1">1. Visión general</button>
+  <button data-tab="tab2">2. Atractivo de mercado</button>
+  <button data-tab="tab3">3. Competencia</button>
+  <button data-tab="tab4">4. Priorización</button>
+  <button data-tab="tab5">5. Cobertura Unicomer</button>
+</nav>
+
+<script>
+const DATA = [{"dep":"Francisco Morazán","mun":"Distrito Central","tipo":"Metropolitano","lat":14.0723,"lng":-87.2068,"pob":1300000.0,"score":92.0,"rank":2.0,"clas":"Mercado prioritario","uni":18.0,"cnac":37.0,"creg":3.0,"comp":40.0,"retail":58.0,"share":0.3103,"sat":4.0,"gapA":55.2,"cqi":191.0,"gapQ":46.0,"diag":"Mercado disputado","cqiTxt":"Muy alta","car":"Mercado metropolitano","com":"Mercado atractivo con oportunidad relevante de expansión."},{"dep":"Cortés","mun":"San Pedro Sula","tipo":"Metropolitano","lat":15.5042,"lng":-88.025,"pob":850000.0,"score":93.0,"rank":1.0,"clas":"Mercado prioritario","uni":10.0,"cnac":35.0,"creg":12.0,"comp":47.0,"retail":57.0,"share":0.1754,"sat":6.0,"gapA":37.2,"cqi":191.0,"gapQ":46.5,"diag":"Mercado disputado","cqiTxt":"Muy alta","car":"Mercado metropolitano","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Comayagua","mun":"Comayagua","tipo":"Regional","lat":14.46,"lng":-87.643,"pob":170000.0,"score":79.5,"rank":3.0,"clas":"Mercado con alto potencial","uni":2.0,"cnac":12.0,"creg":10.0,"comp":22.0,"retail":24.0,"share":0.0833,"sat":9.0,"gapA":7.95,"cqi":76.0,"gapQ":63.6832,"diag":"Oportunidad no capturada","cqiTxt":"Muy alta","car":"Mercado regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Cortés","mun":"Puerto Cortés","tipo":"Logístico","lat":15.8525,"lng":-87.954,"pob":130000.0,"score":76.5,"rank":4.0,"clas":"Mercado con alto potencial","uni":2.0,"cnac":5.0,"creg":6.0,"comp":11.0,"retail":13.0,"share":0.1538,"sat":8.0,"gapA":15.3,"cqi":32.0,"gapQ":70.0916,"diag":"Mercado maduro/selectivo","cqiTxt":"Media","car":"Mercado logístico","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Cortés","mun":"Choloma","tipo":"Industrial","lat":15.614,"lng":-87.953,"pob":300000.0,"score":74.5,"rank":6.0,"clas":"Mercado con alto potencial","uni":2.0,"cnac":10.0,"creg":10.0,"comp":20.0,"retail":22.0,"share":0.0909,"sat":7.0,"gapA":22.35,"cqi":58.0,"gapQ":63.1885,"diag":"Oportunidad no capturada","cqiTxt":"Muy alta","car":"Mercado industrial","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Cortés","mun":"Cofradía","tipo":"Metropolitano Secundario","lat":15.405,"lng":-88.158,"pob":95000.0,"score":61.0,"rank":22.0,"clas":"Mercado con alto potencial","uni":0.0,"cnac":4.0,"creg":3.0,"comp":7.0,"retail":7.0,"share":0.0,"sat":7.0,"gapA":18.3,"cqi":21.0,"gapQ":57.6466,"diag":"Oportunidad no capturada","cqiTxt":"Media","car":"Mercado Regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Cortes","mun":"Santa Cruz de Yojoa","tipo":"Corredor Estratégico","lat":14.98,"lng":-87.9,"pob":85000.0,"score":60.5,"rank":24.0,"clas":"Mercado con alto potencial","uni":1.0,"cnac":2.0,"creg":4.0,"comp":6.0,"retail":7.0,"share":0.1429,"sat":7.0,"gapA":18.15,"cqi":16.0,"gapQ":57.966,"diag":"Oportunidad no capturada","cqiTxt":"Baja","car":"Mercado Regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Choluteca","mun":"Choluteca","tipo":"Hub Regional","lat":13.3,"lng":-87.19,"pob":180000.0,"score":75.5,"rank":5.0,"clas":"Mercado con alto potencial","uni":3.0,"cnac":9.0,"creg":12.0,"comp":21.0,"retail":24.0,"share":0.125,"sat":9.0,"gapA":7.55,"cqi":65.0,"gapQ":62.6531,"diag":"Oportunidad no capturada","cqiTxt":"Muy alta","car":"Mercado hub regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Copán","mun":"Santa Rosa de Copán","tipo":"Hub Regional","lat":14.7667,"lng":-88.7794,"pob":110000.0,"score":74.0,"rank":7.0,"clas":"Mercado con alto potencial","uni":3.0,"cnac":6.0,"creg":8.0,"comp":14.0,"retail":17.0,"share":0.1765,"sat":10.0,"gapA":0.0,"cqi":47.0,"gapQ":64.8953,"diag":"Mercado maduro/selectivo","cqiTxt":"Alta","car":"Mercado hub regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Atlántida","mun":"La Ceiba","tipo":"Regional","lat":15.7835,"lng":-86.7919,"pob":220000.0,"score":71.0,"rank":11.0,"clas":"Mercado con alto potencial","uni":5.0,"cnac":15.0,"creg":4.0,"comp":19.0,"retail":24.0,"share":0.2083,"sat":8.0,"gapA":14.2,"cqi":75.0,"gapQ":57.0602,"diag":"Mercado maduro/selectivo","cqiTxt":"Muy alta","car":"Mercado regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Comayagua","mun":"Siguatepeque","tipo":"Hub Regional","lat":14.6,"lng":-87.8333,"pob":120000.0,"score":72.0,"rank":9.0,"clas":"Mercado con alto potencial","uni":2.0,"cnac":5.0,"creg":6.0,"comp":11.0,"retail":13.0,"share":0.1538,"sat":8.0,"gapA":14.4,"cqi":37.0,"gapQ":65.0262,"diag":"Mercado maduro/selectivo","cqiTxt":"Alta","car":"Mercado hub regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"El Paraíso","mun":"Danlí","tipo":"Hub Regional","lat":14.0333,"lng":-86.5833,"pob":130000.0,"score":73.0,"rank":8.0,"clas":"Mercado con alto potencial","uni":3.0,"cnac":7.0,"creg":11.0,"comp":18.0,"retail":21.0,"share":0.1429,"sat":10.0,"gapA":0.0,"cqi":54.0,"gapQ":62.6806,"diag":"Oportunidad no capturada","cqiTxt":"Muy alta","car":"Mercado hub regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Islas de la Bahía","mun":"Roatán","tipo":"Turístico","lat":16.3167,"lng":-86.535,"pob":80000.0,"score":71.5,"rank":10.0,"clas":"Mercado con alto potencial","uni":1.0,"cnac":6.0,"creg":5.0,"comp":11.0,"retail":12.0,"share":0.0833,"sat":10.0,"gapA":0.0,"cqi":33.0,"gapQ":65.3233,"diag":"Oportunidad no capturada","cqiTxt":"Media","car":"Mercado turístico","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Cortés","mun":"Villanueva","tipo":"Industrial","lat":15.3167,"lng":-88.0,"pob":180000.0,"score":69.0,"rank":13.0,"clas":"Mercado con alto potencial","uni":3.0,"cnac":8.0,"creg":8.0,"comp":16.0,"retail":19.0,"share":0.1579,"sat":8.0,"gapA":13.8,"cqi":48.0,"gapQ":60.3298,"diag":"Mercado maduro/selectivo","cqiTxt":"Alta","car":"Mercado industrial","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Yoro","mun":"El Progreso","tipo":"Regional","lat":15.4,"lng":-87.8,"pob":200000.0,"score":71.0,"rank":11.0,"clas":"Mercado con alto potencial","uni":4.0,"cnac":16.0,"creg":17.0,"comp":33.0,"retail":37.0,"share":0.1081,"sat":10.0,"gapA":0.0,"cqi":105.0,"gapQ":51.4843,"diag":"Oportunidad no capturada","cqiTxt":"Muy alta","car":"Mercado regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Olancho","mun":"Juticalpa","tipo":"Regional","lat":14.666,"lng":-86.219,"pob":120000.0,"score":67.5,"rank":14.0,"clas":"Mercado con alto potencial","uni":2.0,"cnac":6.0,"creg":15.0,"comp":21.0,"retail":23.0,"share":0.087,"sat":10.0,"gapA":0.0,"cqi":65.0,"gapQ":56.0144,"diag":"Oportunidad no capturada","cqiTxt":"Muy alta","car":"Mercado regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Cortés","mun":"La Lima","tipo":"Metropolitano Secundario","lat":15.4333,"lng":-87.9167,"pob":110000.0,"score":66.0,"rank":15.0,"clas":"Mercado con alto potencial","uni":1.0,"cnac":6.0,"creg":0.0,"comp":6.0,"retail":7.0,"share":0.1429,"sat":6.0,"gapA":26.4,"cqi":30.0,"gapQ":60.8168,"diag":"Oportunidad no capturada","cqiTxt":"Media","car":"Mercado metropolitano secundario","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Intibucá","mun":"La Esperanza","tipo":"Regional","lat":14.3,"lng":-88.1667,"pob":70000.0,"score":63.0,"rank":20.0,"clas":"Mercado con alto potencial","uni":0.0,"cnac":3.0,"creg":5.0,"comp":8.0,"retail":8.0,"share":0.0,"sat":8.0,"gapA":12.6,"cqi":24.0,"gapQ":59.0419,"diag":"Oportunidad no capturada","cqiTxt":"Media","car":"Mercado regional dentro","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Colón","mun":"Tocoa","tipo":"Hub Regional","lat":15.684,"lng":-85.999,"pob":120000.0,"score":65.0,"rank":16.0,"clas":"Mercado con alto potencial","uni":2.0,"cnac":8.0,"creg":12.0,"comp":20.0,"retail":22.0,"share":0.0909,"sat":10.0,"gapA":0.0,"cqi":58.0,"gapQ":55.1309,"diag":"Oportunidad no capturada","cqiTxt":"Muy alta","car":"Mercado hub regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Santa Bárbara","mun":"Santa Bárbara","tipo":"Regional","lat":14.919,"lng":-88.236,"pob":75000.0,"score":64.0,"rank":17.0,"clas":"Mercado con alto potencial","uni":1.0,"cnac":6.0,"creg":7.0,"comp":13.0,"retail":14.0,"share":0.0714,"sat":10.0,"gapA":0.0,"cqi":42.0,"gapQ":56.9634,"diag":"Oportunidad no capturada","cqiTxt":"Alta","car":"Mercado regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Valle","mun":"San Lorenzo","tipo":"Logístico","lat":13.4167,"lng":-87.45,"pob":70000.0,"score":63.5,"rank":18.0,"clas":"Mercado con alto potencial","uni":2.0,"cnac":4.0,"creg":6.0,"comp":10.0,"retail":12.0,"share":0.1667,"sat":10.0,"gapA":0.0,"cqi":31.0,"gapQ":58.3469,"diag":"Mercado maduro/selectivo","cqiTxt":"Media","car":"Mercado logístico","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Atlántida","mun":"Tela","tipo":"Turístico","lat":15.7833,"lng":-87.45,"pob":120000.0,"score":62.0,"rank":21.0,"clas":"Mercado con alto potencial","uni":2.0,"cnac":4.0,"creg":4.0,"comp":8.0,"retail":10.0,"share":0.2,"sat":7.0,"gapA":18.6,"cqi":26.0,"gapQ":57.7801,"diag":"Mercado maduro/selectivo","cqiTxt":"Media","car":"Mercado turístico","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Copán","mun":"La Entrada","tipo":"Corredor Occidental","lat":15.05,"lng":-88.7333,"pob":60000.0,"score":63.5,"rank":18.0,"clas":"Mercado con alto potencial","uni":2.0,"cnac":8.0,"creg":16.0,"comp":24.0,"retail":26.0,"share":0.0769,"sat":10.0,"gapA":0.0,"cqi":64.0,"gapQ":52.8613,"diag":"Oportunidad no capturada","cqiTxt":"Muy alta","car":"Mercado corredor occidental","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Copán","mun":"Copán Ruinas","tipo":"Turístico","lat":14.8333,"lng":-89.15,"pob":45000.0,"score":61.0,"rank":22.0,"clas":"Mercado con alto potencial","uni":0.0,"cnac":7.0,"creg":11.0,"comp":18.0,"retail":18.0,"share":0.0,"sat":10.0,"gapA":0.0,"cqi":62.0,"gapQ":51.0995,"diag":"Oportunidad no capturada","cqiTxt":"Muy alta","car":"Mercado turístico","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Francisco Morazán","mun":"Valle de Ángeles","tipo":"Residencial/Expansión","lat":14.15,"lng":-87.0333,"pob":35000.0,"score":59.5,"rank":26.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":0.0,"comp":0.0,"retail":0.0,"share":null,"sat":1.0,"gapA":53.55,"cqi":0.0,"gapQ":59.5,"diag":"Sin dato","cqiTxt":"Muy baja","car":"Mercado residencial y turístico de mayor poder adquisitivo relativo; funciona como expansión del área metropolitana.","com":"Mercado atractivo pero con presión competitiva moderada."},{"dep":"El Paraíso","mun":"El Paraíso","tipo":"Frontera","lat":13.8667,"lng":-86.55,"pob":60000.0,"score":60.5,"rank":24.0,"clas":"Mercado con alto potencial","uni":2.0,"cnac":3.0,"creg":5.0,"comp":8.0,"retail":10.0,"share":0.2,"sat":10.0,"gapA":0.0,"cqi":22.0,"gapQ":57.0157,"diag":"Mercado maduro/selectivo","cqiTxt":"Media","car":"Mercado frontera","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Cortés","mun":"San Manuel","tipo":"Industrial","lat":15.3333,"lng":-87.9167,"pob":60000.0,"score":59.0,"rank":27.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":0.0,"comp":0.0,"retail":0.0,"share":null,"sat":1.0,"gapA":53.1,"cqi":0.0,"gapQ":59.0,"diag":"Sin dato","cqiTxt":"Muy baja","car":"Mercado industrial y de corredor","com":"Mercado atractivo pero con presión competitiva moderada."},{"dep":"Yoro","mun":"Olanchito","tipo":"Regional","lat":15.4833,"lng":-86.5833,"pob":90000.0,"score":57.0,"rank":32.0,"clas":"Mercado secundario/selectivo","uni":2.0,"cnac":5.0,"creg":6.0,"comp":11.0,"retail":13.0,"share":0.1538,"sat":9.0,"gapA":5.7,"cqi":35.0,"gapQ":51.7775,"diag":"Mercado maduro/selectivo","cqiTxt":"Media","car":"Mercado regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Cortés","mun":"Omoa","tipo":"Turístico","lat":15.7667,"lng":-88.0333,"pob":50000.0,"score":57.5,"rank":30.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":1.0,"creg":0.0,"comp":1.0,"retail":1.0,"share":0.0,"sat":2.0,"gapA":46.0,"cqi":5.0,"gapQ":56.7474,"diag":"Oportunidad no capturada","cqiTxt":"Muy baja","car":"Mercado turístico","com":"Mercado atractivo pero con presión competitiva moderada."},{"dep":"Lempira","mun":"Gracias","tipo":"Regional","lat":14.5833,"lng":-88.5833,"pob":50000.0,"score":58.5,"rank":28.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":9.0,"creg":9.0,"comp":18.0,"retail":18.0,"share":0.0,"sat":10.0,"gapA":0.0,"cqi":68.0,"gapQ":48.0864,"diag":"Oportunidad no capturada","cqiTxt":"Muy alta","car":"Mercado regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Yoro","mun":"El Negrito","tipo":"Emergente","lat":15.3167,"lng":-87.7,"pob":53000.0,"score":56.0,"rank":35.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":3.0,"comp":3.0,"retail":3.0,"share":0.0,"sat":5.0,"gapA":28.0,"cqi":3.0,"gapQ":55.5602,"diag":"Oportunidad no capturada","cqiTxt":"Muy baja","car":"Mercado emergente","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Olancho","mun":"Catacamas","tipo":"Regional","lat":14.85,"lng":-85.9,"pob":95000.0,"score":58.5,"rank":28.0,"clas":"Mercado secundario/selectivo","uni":2.0,"cnac":4.0,"creg":8.0,"comp":12.0,"retail":14.0,"share":0.1429,"sat":10.0,"gapA":0.0,"cqi":37.0,"gapQ":52.8338,"diag":"Oportunidad no capturada","cqiTxt":"Alta","car":"Mercado regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Francisco Morazán","mun":"Talanga","tipo":"Hub Regional","lat":14.4,"lng":-87.0833,"pob":90000.0,"score":54.0,"rank":39.0,"clas":"Mercado secundario/selectivo","uni":1.0,"cnac":4.0,"creg":3.0,"comp":7.0,"retail":8.0,"share":0.125,"sat":7.0,"gapA":16.2,"cqi":25.0,"gapQ":50.466,"diag":"Oportunidad no capturada","cqiTxt":"Media","car":"Hub regional del corredor nororiental de Francisco Morazán; mercado de cobertura y atracción secundaria.","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Comayagua","mun":"Villa de San Antonio","tipo":"Corredor","lat":14.3167,"lng":-87.6167,"pob":30000.0,"score":57.5,"rank":30.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":0.0,"comp":0.0,"retail":0.0,"share":null,"sat":1.0,"gapA":51.75,"cqi":0.0,"gapQ":57.5,"diag":"Sin dato","cqiTxt":"Muy baja","car":"Mercado corredor","com":"Mercado atractivo pero con presión competitiva moderada."},{"dep":"Yoro","mun":"Yoro","tipo":"Cabecera","lat":15.1333,"lng":-87.1333,"pob":85000.0,"score":54.5,"rank":37.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":1.0,"creg":4.0,"comp":5.0,"retail":5.0,"share":0.0,"sat":5.0,"gapA":27.25,"cqi":9.0,"gapQ":53.216,"diag":"Oportunidad no capturada","cqiTxt":"Muy baja","car":"Mercado cabecera","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"La Paz","mun":"Marcala","tipo":"Hub Cafetalero","lat":14.15,"lng":-88.0333,"pob":45000.0,"score":56.5,"rank":33.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":3.0,"creg":5.0,"comp":8.0,"retail":8.0,"share":0.0,"sat":10.0,"gapA":0.0,"cqi":22.0,"gapQ":53.2461,"diag":"Oportunidad no capturada","cqiTxt":"Media","car":"Mercado hub cafetalero","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Choluteca","mun":"San Marcos de Colón","tipo":"Frontera","lat":13.4333,"lng":-86.8,"pob":55000.0,"score":55.0,"rank":36.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":1.0,"creg":0.0,"comp":1.0,"retail":1.0,"share":0.0,"sat":2.0,"gapA":44.0,"cqi":5.0,"gapQ":54.2801,"diag":"Oportunidad no capturada","cqiTxt":"Muy baja","car":"Mercado frontera","com":"Mercado atractivo pero con presión competitiva moderada."},{"dep":"Francisco Morazán","mun":"Villa de San Francisco","tipo":"Corredor Comercial","lat":14.1667,"lng":-86.9667,"pob":30000.0,"score":53.5,"rank":41.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":0.0,"comp":0.0,"retail":0.0,"share":null,"sat":1.0,"gapA":48.15,"cqi":0.0,"gapQ":53.5,"diag":"Sin dato","cqiTxt":"Muy baja","car":"Corredor Tegucigalpa–Danlí con flujo comercial, agrícola y educativo vinculado a Zamorano.","com":"Mercado atractivo pero con presión competitiva moderada."},{"dep":"Francisco Morazán","mun":"Guaimaca","tipo":"Hub Regional","lat":14.5333,"lng":-86.8167,"pob":50000.0,"score":54.5,"rank":37.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":0.0,"comp":0.0,"retail":0.0,"share":null,"sat":1.0,"gapA":49.05,"cqi":0.0,"gapQ":54.5,"diag":"Sin dato","cqiTxt":"Muy baja","car":"Centro de influencia para el noreste de Francisco Morazán y conexión hacia Olancho.","com":"Mercado atractivo pero con presión competitiva moderada."},{"dep":"Yoro","mun":"Santa Rita","tipo":"Corredor","lat":15.1833,"lng":-87.8833,"pob":45000.0,"score":51.5,"rank":47.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":0.0,"comp":0.0,"retail":0.0,"share":null,"sat":1.0,"gapA":46.35,"cqi":0.0,"gapQ":51.5,"diag":"Sin dato","cqiTxt":"Muy baja","car":"Mercado corredor","com":"Mercado atractivo pero con presión competitiva moderada."},{"dep":"Valle","mun":"Nacaome","tipo":"Regional","lat":13.536,"lng":-87.4875,"pob":80000.0,"score":53.5,"rank":41.0,"clas":"Mercado secundario/selectivo","uni":2.0,"cnac":3.0,"creg":8.0,"comp":11.0,"retail":13.0,"share":0.1538,"sat":10.0,"gapA":0.0,"cqi":30.0,"gapQ":49.2984,"diag":"Mercado maduro/selectivo","cqiTxt":"Media","car":"Mercado regional","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Colón","mun":"Sonaguera","tipo":"Agroindustrial","lat":15.65,"lng":-86.25,"pob":45000.0,"score":53.0,"rank":43.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":1.0,"creg":1.0,"comp":2.0,"retail":2.0,"share":0.0,"sat":4.0,"gapA":31.8,"cqi":8.0,"gapQ":51.8901,"diag":"Oportunidad no capturada","cqiTxt":"Muy baja","car":"Mercado agroindustrial","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Colón","mun":"Sabá","tipo":"Agroindustrial","lat":15.4667,"lng":-86.2167,"pob":50000.0,"score":50.0,"rank":48.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":2.0,"creg":2.0,"comp":4.0,"retail":4.0,"share":0.0,"sat":7.0,"gapA":15.0,"cqi":16.0,"gapQ":47.9058,"diag":"Oportunidad no capturada","cqiTxt":"Baja","car":"Mercado agroindustrial","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Intibucá","mun":"Intibucá","tipo":"Complementario","lat":14.3167,"lng":-88.1667,"pob":50000.0,"score":54.0,"rank":39.0,"clas":"Mercado secundario/selectivo","uni":1.0,"cnac":2.0,"creg":11.0,"comp":13.0,"retail":14.0,"share":0.0714,"sat":10.0,"gapA":0.0,"cqi":32.0,"gapQ":49.4764,"diag":"Oportunidad no capturada","cqiTxt":"Media","car":"Mercado complementario","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Choluteca","mun":"Marcovia","tipo":"Agroindustrial","lat":13.2833,"lng":-87.3167,"pob":65000.0,"score":53.0,"rank":43.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":0.0,"comp":0.0,"retail":0.0,"share":null,"sat":1.0,"gapA":47.7,"cqi":0.0,"gapQ":53.0,"diag":"Sin dato","cqiTxt":"Muy baja","car":"Mercado agroindustrial","com":"Mercado atractivo pero con presión competitiva moderada."},{"dep":"Santa Bárbara","mun":"Quimistán","tipo":"Agroindustrial","lat":15.35,"lng":-88.4167,"pob":50000.0,"score":52.0,"rank":46.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":5.0,"creg":7.0,"comp":12.0,"retail":12.0,"share":0.0,"sat":10.0,"gapA":0.0,"cqi":40.0,"gapQ":46.555,"diag":"Oportunidad no capturada","cqiTxt":"Alta","car":"Mercado agroindustrial","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Colón","mun":"Trujillo","tipo":"Turístico-Portuario","lat":15.9167,"lng":-85.954,"pob":60000.0,"score":52.5,"rank":45.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":2.0,"creg":4.0,"comp":6.0,"retail":6.0,"share":0.0,"sat":8.0,"gapA":10.5,"cqi":16.0,"gapQ":50.301,"diag":"Oportunidad no capturada","cqiTxt":"Baja","car":"Mercado turístico-portuario","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"La Paz","mun":"La Paz","tipo":"Cabecera","lat":14.3167,"lng":-87.6833,"pob":45000.0,"score":50.0,"rank":48.0,"clas":"Mercado secundario/selectivo","uni":1.0,"cnac":2.0,"creg":6.0,"comp":8.0,"retail":9.0,"share":0.1111,"sat":10.0,"gapA":0.0,"cqi":18.0,"gapQ":47.644,"diag":"Oportunidad no capturada","cqiTxt":"Baja","car":"Mercado cabecera","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"El Paraíso","mun":"Trojes","tipo":"Frontera","lat":14.0667,"lng":-85.9833,"pob":35000.0,"score":44.0,"rank":50.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":0.0,"comp":0.0,"retail":0.0,"share":null,"sat":1.0,"gapA":39.6,"cqi":0.0,"gapQ":44.0,"diag":"Sin dato","cqiTxt":"Muy baja","car":"Mercado frontera","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Francisco Morazán","mun":"Cedros","tipo":"Centro Regional","lat":14.5,"lng":-87.1167,"pob":25000.0,"score":42.5,"rank":53.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":0.0,"comp":0.0,"retail":0.0,"share":null,"sat":1.0,"gapA":38.25,"cqi":0.0,"gapQ":42.5,"diag":"Sin dato","cqiTxt":"Muy baja","car":"Centro regional secundario del norte de Francisco Morazán; oportunidad selectiva de cobertura.","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Olancho","mun":"Campamento","tipo":"Corredor","lat":14.55,"lng":-86.65,"pob":30000.0,"score":42.5,"rank":53.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":0.0,"creg":2.0,"comp":2.0,"retail":2.0,"share":0.0,"sat":6.0,"gapA":17.0,"cqi":8.0,"gapQ":41.6099,"diag":"Oportunidad no capturada","cqiTxt":"Muy baja","car":"Mercado corredor","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Intibucá","mun":"Jesús de Otoro","tipo":"Agroindustrial","lat":14.4833,"lng":-87.9833,"pob":25000.0,"score":43.5,"rank":51.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":2.0,"creg":4.0,"comp":6.0,"retail":6.0,"share":0.0,"sat":10.0,"gapA":0.0,"cqi":19.0,"gapQ":41.3364,"diag":"Oportunidad no capturada","cqiTxt":"Baja","car":"Mercado agroindustrial","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Ocotepeque","mun":"Ocotepeque","tipo":"Frontera Regional","lat":14.4333,"lng":-89.1833,"pob":45000.0,"score":56.5,"rank":33.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":4.0,"creg":4.0,"comp":8.0,"retail":8.0,"share":0.0,"sat":10.0,"gapA":0.0,"cqi":28.0,"gapQ":52.3586,"diag":"Oportunidad no capturada","cqiTxt":"Media","car":"Mercado frontera","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Ocotepeque","mun":"San Marcos","tipo":"Frontera","lat":14.4,"lng":-88.95,"pob":25000.0,"score":43.5,"rank":51.0,"clas":"Mercado secundario/selectivo","uni":2.0,"cnac":3.0,"creg":13.0,"comp":16.0,"retail":18.0,"share":0.1111,"sat":10.0,"gapA":0.0,"cqi":36.0,"gapQ":39.4005,"diag":"Oportunidad no capturada","cqiTxt":"Alta","car":"Mercado frontera","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"Olancho","mun":"San Esteban","tipo":"Agropecuario","lat":15.2167,"lng":-85.75,"pob":35000.0,"score":41.5,"rank":55.0,"clas":"Mercado secundario/selectivo","uni":0.0,"cnac":1.0,"creg":5.0,"comp":6.0,"retail":6.0,"share":0.0,"sat":10.0,"gapA":0.0,"cqi":15.0,"gapQ":39.8704,"diag":"Oportunidad no capturada","cqiTxt":"Baja","car":"Mercado agropecuario","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."},{"dep":"El Paraíso","mun":"Yuscarán","tipo":"Turístico","lat":13.9333,"lng":-86.85,"pob":18000.0,"score":39.0,"rank":56.0,"clas":"Baja prioridad","uni":0.0,"cnac":0.0,"creg":2.0,"comp":2.0,"retail":2.0,"share":0.0,"sat":8.0,"gapA":7.8,"cqi":5.0,"gapQ":38.4895,"diag":"Oportunidad no capturada","cqiTxt":"Muy baja","car":"Mercado turístico","com":"Mercado maduro donde conviene optimizar cobertura antes de expandir."}];
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>n==null?'—':Number(n).toLocaleString('es-HN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt0=n=>n==null?'—':Number(n).toLocaleString('es-HN',{maximumFractionDigits:0});
+const pct=n=>n==null?'s/d':fmt(n*100,1)+'%';
+const C={green:'#3D9B57',teal:'#67B26F',yellow:'#E8B62C',orange:'#E07B2A',red:'#CE3B4D',blue:'#2E6BB5',purple:'#5B3E96',navy:'#16284A',crimson:'#A6192E',gray:'#9AA3B2'};
+const scoreColor=s=> s>=80?C.green : s>=70?C.teal : s>=60?C.yellow : s>=50?C.orange : C.red;
+const DIAG_COLORS={'Oportunidad no capturada':C.green,'Mercado disputado':C.blue,'Mercado maduro/selectivo':C.orange,'Sin dato':C.gray};
+const diagColor=d=>DIAG_COLORS[d]||C.gray;
+const alpha=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
+$('fecha').textContent=new Date().toLocaleDateString('es-HN',{day:'2-digit',month:'2-digit',year:'numeric'});
+Chart.defaults.font.family='"Segoe UI",system-ui,Arial,sans-serif';
+Chart.defaults.font.size=11;
+Chart.defaults.color='#3A4458';
+
+/* ---------- filters ---------- */
+const sels={dep:$('fDep'),clas:$('fClas'),tipo:$('fTipo')};
+function fillSel(sel,vals){vals.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)})}
+fillSel(sels.dep,[...new Set(DATA.map(r=>r.dep))].sort());
+fillSel(sels.clas,[...new Set(DATA.map(r=>r.clas))].sort());
+fillSel(sels.tipo,[...new Set(DATA.map(r=>r.tipo))].sort());
+Object.values(sels).forEach(s=>s.addEventListener('change',render));
+$('btnClear').onclick=()=>{Object.values(sels).forEach(s=>s.value='');render()};
+const filtered=()=>DATA.filter(r=>(!sels.dep.value||r.dep===sels.dep.value)&&(!sels.clas.value||r.clas===sels.clas.value)&&(!sels.tipo.value||r.tipo===sels.tipo.value));
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button[data-tab]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.querySelectorAll('main').forEach(m=>m.classList.remove('active'));
+  $(b.dataset.tab).classList.add('active');
+});
+document.querySelector('nav button[data-home]').onclick=()=>document.querySelector('nav button[data-tab="tab1"]').click();
+
+/* ---------- chart registry ---------- */
+const charts={};
+function mk(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart($(id),cfg); }
+const hbarOpts=(xTitle,color)=>({indexAxis:'y',responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${fmt(c.parsed.x)}`}},
+    datalabels:false},
+  scales:{x:{title:{display:!!xTitle,text:xTitle,font:{weight:'700',size:10}},grid:{color:'#EDF0F5'}},
+          y:{grid:{display:false},ticks:{font:{size:11}}}}});
+
+/* value labels at end of horizontal bars */
+const endLabels={id:'endLabels',afterDatasetsDraw(ch,_,o){ if(!ch.options._endLabels)return;
+  const {ctx}=ch; ctx.save(); ctx.font='700 10.5px "Segoe UI"'; ctx.fillStyle='#1A2233'; ctx.textBaseline='middle';
+  ch.getDatasetMeta(0).data.forEach((bar,i)=>{const v=ch.data.datasets[0].data[i];ctx.fillText(fmt(v,1),bar.x+5,bar.y)});
+  ctx.restore();}};
+Chart.register(endLabels);
+
+/* ---------- geographic map plugin ---------- */
+const BORDERS = {"Nicaragua":[[[-83.158,14.993],[-83.28,14.813],[-83.302,14.802],[-83.306,14.891],[-83.344,14.902],[-83.414,14.825],[-83.375,14.766],[-83.299,14.749],[-83.188,14.34],[-83.281,14.154],[-83.412,13.996],[-83.494,13.739],[-83.567,13.32],[-83.514,12.944],[-83.541,12.596],[-83.511,12.412],[-83.596,12.396],[-83.627,12.459],[-83.578,12.667],[-83.593,12.713],[-83.625,12.613],[-83.754,12.502],[-83.651,12.287],[-83.68,12.024],[-83.767,12.059],[-83.769,11.932],[-83.829,11.861],[-83.705,11.825],[-83.652,11.642],[-83.745,11.567],[-83.868,11.3],[-83.832,11.131],[-83.768,11.01],[-83.714,10.934],[-83.642,10.917],[-83.659,10.837],[-83.713,10.786],[-83.919,10.735],[-84.168,10.78],[-84.348,10.98],[-84.701,11.052],[-84.909,10.945],[-85.584,11.189],[-85.744,11.062],[-85.829,11.199],[-85.961,11.331],[-86.469,11.738],[-86.756,12.157],[-87.668,12.904],[-87.67,12.966],[-87.585,13.043],[-87.39,12.921],[-87.337,12.979],[-87.059,12.991],[-86.959,13.054],[-86.918,13.224],[-86.874,13.267],[-86.729,13.284],[-86.711,13.313],[-86.771,13.699],[-86.734,13.763],[-86.332,13.77],[-86.151,13.995],[-86.04,14.05],[-85.984,13.966],[-85.787,13.844],[-85.734,13.859],[-85.731,13.932],[-85.682,13.983],[-85.58,14.028],[-85.374,14.224],[-85.179,14.343],[-85.192,14.447],[-85.161,14.525],[-85.037,14.608],[-85.037,14.686],[-84.985,14.752],[-84.86,14.81],[-84.789,14.79],[-84.646,14.661],[-84.454,14.644],[-84.394,14.692],[-84.267,14.698],[-84.239,14.748],[-84.151,14.72],[-84.066,14.786],[-83.972,14.771],[-83.635,14.876],[-83.537,14.977],[-83.415,15.008],[-83.158,14.993]]],"Honduras":[[[-83.158,14.993],[-83.415,15.008],[-83.537,14.977],[-83.59,14.908],[-83.635,14.876],[-83.674,14.884],[-83.867,14.794],[-83.972,14.771],[-84.066,14.786],[-84.093,14.771],[-84.114,14.731],[-84.151,14.72],[-84.239,14.748],[-84.264,14.739],[-84.267,14.698],[-84.292,14.687],[-84.34,14.706],[-84.394,14.692],[-84.454,14.644],[-84.538,14.633],[-84.646,14.661],[-84.73,14.713],[-84.789,14.79],[-84.86,14.81],[-84.985,14.752],[-85.037,14.686],[-85.049,14.645],[-85.037,14.608],[-85.059,14.583],[-85.117,14.571],[-85.161,14.525],[-85.192,14.447],[-85.198,14.386],[-85.179,14.343],[-85.208,14.312],[-85.284,14.292],[-85.374,14.224],[-85.477,14.109],[-85.58,14.028],[-85.682,13.983],[-85.731,13.932],[-85.734,13.859],[-85.787,13.844],[-85.984,13.966],[-86.04,14.05],[-86.089,14.037],[-86.151,13.995],[-86.238,13.899],[-86.332,13.77],[-86.377,13.756],[-86.61,13.775],[-86.734,13.763],[-86.759,13.746],[-86.771,13.699],[-86.764,13.635],[-86.711,13.313],[-86.729,13.284],[-86.874,13.267],[-86.918,13.224],[-86.933,13.118],[-86.959,13.054],[-87.009,13.008],[-87.059,12.991],[-87.337,12.979],[-87.333,13.085],[-87.413,13.127],[-87.498,13.275],[-87.485,13.311],[-87.489,13.353],[-87.602,13.386],[-87.708,13.36],[-87.814,13.399],[-87.737,13.451],[-87.732,13.483],[-87.782,13.521],[-87.715,13.813],[-87.731,13.841],[-87.802,13.89],[-87.892,13.895],[-87.991,13.88],[-88.039,13.905],[-88.08,13.961],[-88.151,13.987],[-88.276,13.943],[-88.449,13.851],[-88.483,13.854],[-88.513,13.979],[-88.708,14.032],[-88.747,14.072],[-88.846,14.125],[-88.868,14.164],[-89.0,14.253],[-89.057,14.329],[-89.121,14.37],[-89.17,14.36],[-89.363,14.416],[-89.287,14.53],[-89.172,14.607],[-89.162,14.669],[-89.222,14.866],[-89.17,15.04],[-89.143,15.072],[-88.961,15.152],[-88.228,15.729],[-88.131,15.701],[-88.055,15.765],[-87.875,15.879],[-87.702,15.911],[-87.618,15.91],[-87.487,15.79],[-87.377,15.826],[-87.286,15.834],[-86.907,15.762],[-86.757,15.794],[-86.481,15.801],[-86.357,15.783],[-86.181,15.885],[-86.069,15.906],[-85.936,15.953],[-85.954,16.002],[-85.986,16.024],[-85.784,16.003],[-85.484,15.9],[-85.164,15.918],[-85.048,15.974],[-84.974,15.99],[-84.646,15.884],[-84.56,15.802],[-84.492,15.794],[-84.44,15.813],[-84.426,15.829],[-84.49,15.847],[-84.52,15.873],[-84.261,15.823],[-83.775,15.437],[-83.765,15.405],[-83.973,15.52],[-84.083,15.511],[-84.111,15.492],[-84.095,15.401],[-84.048,15.398],[-84.013,15.414],[-83.927,15.394],[-83.802,15.289],[-83.76,15.22],[-83.716,15.219],[-83.672,15.261],[-83.59,15.266],[-83.536,15.219],[-83.498,15.222],[-83.551,15.294],[-83.676,15.365],[-83.646,15.368],[-83.369,15.24],[-83.291,15.079],[-83.158,14.993]],[[-86.42,16.378],[-86.58,16.3],[-86.63,16.302],[-86.557,16.362],[-86.438,16.414],[-86.338,16.439],[-86.256,16.428],[-86.42,16.378]],[[-85.871,16.462],[-85.947,16.404],[-85.961,16.43],[-85.924,16.483],[-85.878,16.514],[-85.834,16.511],[-85.871,16.462]]],"Guatemala":[[[-92.235,14.545],[-92.16,14.691],[-92.186,14.818],[-92.159,14.964],[-92.075,15.074],[-92.204,15.238],[-92.204,15.275],[-91.737,16.07],[-90.447,16.073],[-90.46,16.162],[-90.417,16.391],[-90.634,16.511],[-90.711,16.708],[-90.976,16.868],[-91.41,17.256],[-90.993,17.252],[-90.989,17.816],[-89.161,17.815],[-89.237,15.894],[-88.894,15.891],[-88.603,15.764],[-88.536,15.85],[-88.594,15.95],[-88.228,15.729],[-88.961,15.152],[-89.17,15.04],[-89.222,14.866],[-89.162,14.669],[-89.172,14.607],[-89.287,14.53],[-89.363,14.416],[-89.419,14.431],[-89.574,14.39],[-89.547,14.241],[-89.671,14.183],[-89.749,14.077],[-89.873,14.046],[-90.048,13.904],[-90.105,13.835],[-90.095,13.737],[-90.607,13.929],[-91.146,13.926],[-91.377,13.99],[-91.819,14.228],[-92.235,14.545]]],"El Salvador":[[[-89.419,14.431],[-89.121,14.37],[-88.708,14.032],[-88.513,13.979],[-88.483,13.854],[-88.151,13.987],[-87.991,13.88],[-87.802,13.89],[-87.731,13.841],[-87.715,13.813],[-87.782,13.521],[-87.732,13.483],[-87.838,13.386],[-87.821,13.285],[-87.931,13.181],[-88.181,13.164],[-88.592,13.281],[-88.686,13.281],[-88.484,13.197],[-88.512,13.184],[-88.867,13.283],[-89.278,13.478],[-89.804,13.56],[-90.095,13.737],[-90.105,13.835],[-90.048,13.904],[-89.873,14.046],[-89.749,14.077],[-89.671,14.183],[-89.547,14.241],[-89.574,14.39],[-89.419,14.431]]],"Belize":[[[-89.161,17.815],[-89.134,17.971],[-89.05,18.0],[-88.898,17.915],[-88.806,17.966],[-88.586,18.291],[-88.523,18.446],[-88.461,18.477],[-88.296,18.472],[-88.349,18.359],[-88.13,18.351],[-88.085,18.226],[-88.097,18.122],[-88.272,17.61],[-88.203,17.517],[-88.289,17.313],[-88.262,16.963],[-88.313,16.633],[-88.562,16.29],[-88.695,16.248],[-88.879,16.017],[-88.912,15.956],[-88.894,15.891],[-89.237,15.894],[-89.161,17.815]],[[-87.951,17.925],[-87.998,17.906],[-87.898,18.155],[-87.859,18.154],[-87.951,17.925]],[[-87.798,17.48],[-87.93,17.283],[-87.903,17.426],[-87.826,17.546],[-87.789,17.524],[-87.798,17.48]]]};
+const MAP_LABELS=[ /* [texto, lng, lat, estilo] */
+  ['Mar Caribe',-86.6,16.62,'sea'],
+  ['GUATEMALA',-89.95,15.5,'country'],
+  ['EL SALVADOR',-88.55,13.45,'country'],
+  ['NICARAGUA',-85.0,13.35,'country'],
+];
+const CITY_LABELS=['Puerto Cortés','San Pedro Sula','La Ceiba','Santa Rosa de Copán','Comayagua','Juticalpa','Choluteca','Roatán'];
+function drawPoly(ctx,poly,x,y){ctx.beginPath();poly.forEach((c,i)=>{const px=x.getPixelForValue(c[0]),py=y.getPixelForValue(c[1]);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.closePath();}
+const mapDeco={id:'mapDeco',
+  beforeDatasetsDraw(ch){ if(!ch.options._isMap)return;
+    const{ctx,chartArea:a,scales:{x,y}}=ch; ctx.save();
+    ctx.beginPath();ctx.rect(a.left,a.top,a.right-a.left,a.bottom-a.top);ctx.clip();
+    /* mar */
+    const g=ctx.createLinearGradient(0,a.top,0,a.bottom);
+    g.addColorStop(0,'#D9EAF5');g.addColorStop(1,'#C9DEEC');
+    ctx.fillStyle=g;ctx.fillRect(a.left,a.top,a.right-a.left,a.bottom-a.top);
+    /* vecinos */
+    ctx.fillStyle='#ECE9E1';ctx.strokeStyle='#CFC9BC';ctx.lineWidth=1;
+    ['Guatemala','El Salvador','Nicaragua','Belize'].forEach(n=>(BORDERS[n]||[]).forEach(p=>{drawPoly(ctx,p,x,y);ctx.fill();ctx.stroke();}));
+    /* Honduras */
+    ctx.save();
+    ctx.shadowColor='rgba(22,40,74,.22)';ctx.shadowBlur=7;ctx.shadowOffsetY=1.5;
+    ctx.fillStyle='#FDFBF4';
+    (BORDERS['Honduras']||[]).forEach(p=>{drawPoly(ctx,p,x,y);ctx.fill();});
+    ctx.restore();
+    ctx.strokeStyle='#7E97AC';ctx.lineWidth=1.4;
+    (BORDERS['Honduras']||[]).forEach(p=>{drawPoly(ctx,p,x,y);ctx.stroke();});
+    /* etiquetas geográficas */
+    const clampX=v=>Math.max(a.left+38,Math.min(a.right-38,v));
+    const clampY=v=>Math.max(a.top+12,Math.min(a.bottom-8,v));
+    MAP_LABELS.forEach(([t,lng,lat,st])=>{
+      const px=clampX(x.getPixelForValue(lng)),py=clampY(y.getPixelForValue(lat));
+      ctx.textAlign='center';
+      if(st==='sea'){ctx.fillStyle='#7C9CB6';ctx.font='italic 600 11.5px "Segoe UI"';}
+      else{ctx.fillStyle='#A9A293';ctx.font='700 9.5px "Segoe UI"';ctx.letterSpacing='1px';}
+      ctx.fillText(t,px,py);ctx.letterSpacing='0px';});
+    ctx.restore();},
+  afterDatasetsDraw(ch){ if(!ch.options._isMap)return;
+    const{ctx,chartArea:a}=ch; ctx.save();
+    ctx.beginPath();ctx.rect(a.left,a.top,a.right-a.left,a.bottom-a.top);ctx.clip();
+    const meta=ch.getDatasetMeta(0);
+    ctx.font='600 9.5px "Segoe UI"';ctx.textAlign='left';
+    meta.data.forEach((pt,i)=>{const r=ch.data.datasets[0].data[i]._r;
+      if(r.mun==='Distrito Central'){ /* estrella + capital */
+        ctx.fillStyle='#16284A';ctx.font='12px "Segoe UI"';
+        ctx.fillText('★',pt.x-4,pt.y+4);
+        ctx.font='700 9.5px "Segoe UI"';ctx.fillText('Tegucigalpa',pt.x+7,pt.y+4);
+        ctx.font='600 9.5px "Segoe UI"';
+      } else if(CITY_LABELS.includes(r.mun)){
+        const tx=pt.x+pt.options.radius+3, ty=pt.y+3;
+        ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.strokeText(r.mun,tx,ty);
+        ctx.fillStyle='#3A4458';ctx.fillText(r.mun,tx,ty);
+      }});
+    ctx.restore();}};
+Chart.register(mapDeco);
+/* mantiene proporción geográfica al redimensionar */
+function fitMap(){const ch=charts['chMap'];if(!ch||!ch.chartArea)return;
+  const a=ch.chartArea,aspect=(a.right-a.left)/(a.bottom-a.top);
+  const latMin=12.85,latMax=16.7,k=Math.cos(14.75*Math.PI/180);
+  const span=(latMax-latMin)*aspect/k,cx=-86.9;
+  const x=ch.options.scales.x;
+  if(x.min==null||Math.abs(x.min-(cx-span/2))>0.03){
+    x.min=cx-span/2;x.max=cx+span/2;ch.update('none');}}
+window.addEventListener('resize',()=>requestAnimationFrame(fitMap));
+
+/* ---------- KPI cards ---------- */
+function kpis(rows){
+  const avg=(arr)=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;
+  const scores=rows.map(r=>r.score).filter(v=>v!=null);
+  const sats=rows.map(r=>r.sat).filter(v=>v!=null);
+  const cqis=rows.map(r=>r.cqi).filter(v=>v!=null);
+  const shares=rows.map(r=>r.share).filter(v=>v!=null);
+  const gaps=rows.map(r=>r.gapQ).filter(v=>v!=null);
+  const items=[
+    {ic:'👥',bg:'var(--crimson-dark)',t:'Mercados analizados',v:rows.length,u:'municipios'},
+    {ic:'📈',bg:'var(--crimson)',t:'Opportunity Score promedio',v:fmt(avg(scores),2),u:'/100'},
+    {ic:'🏪',bg:'#C2455A',t:'Saturación promedio (Retail × 10,000 hogares)',v:fmt(avg(sats),2),u:'/10'},
+    {ic:'🎯',bg:'var(--purple)',t:'CQI promedio (índice competitivo)',v:fmt(avg(cqis),2),u:'/200'},
+    {ic:'👤',bg:'var(--navy-2)',t:'Share promedio Unicomer',v:fmt(avg(shares)*100,1)+'%',u:''},
+    {ic:'⭐',bg:'var(--navy)',t:'Opportunity Gap Cualitativo promedio',v:fmt(avg(gaps),2),u:'/100'},
+  ];
+  $('kpis').innerHTML=items.map(k=>`<div class="kpi"><div class="ic" style="background:${k.bg}">${k.ic}</div>
+    <div><h4>${k.t}</h4><div class="val">${k.v} <small>${k.u}</small></div></div></div>`).join('');
+}
+
+/* ---------- TAB 1 ---------- */
+function tab1(rows){
+  /* map */
+  mk('chMap',{type:'bubble',data:{datasets:[{
+      data:rows.filter(r=>r.lat&&r.lng).map(r=>({x:r.lng,y:r.lat,r:4+(r.gapQ||0)/6,_r:r})),
+      backgroundColor:rows.filter(r=>r.lat&&r.lng).map(r=>alpha(scoreColor(r.score),.62)),
+      borderColor:rows.filter(r=>r.lat&&r.lng).map(r=>scoreColor(r.score)),borderWidth:1.4}]},
+    options:{_isMap:true,responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=c.raw._r;
+        return [` ${r.mun} (${r.dep})`,` Score: ${fmt(r.score)} | Gap Cual.: ${fmt(r.gapQ)}`,` Share: ${pct(r.share)} | CQI: ${fmt0(r.cqi)}`];}}}},
+      scales:{x:{min:-90.6,max:-83.2,display:false},y:{min:12.85,max:16.7,display:false}}}});
+  requestAnimationFrame(fitMap);
+
+  /* top gap */
+  const tg=[...rows].filter(r=>r.gapQ!=null).sort((a,b)=>b.gapQ-a.gapQ).slice(0,10);
+  mk('chTopGap',{type:'bar',data:{labels:tg.map((r,i)=>`${i+1}  ${r.mun}`),
+    datasets:[{data:tg.map(r=>r.gapQ),backgroundColor:C.crimson,borderRadius:3,barPercentage:.7}]},
+    options:Object.assign(hbarOpts('Opportunity Gap Cualitativo'),{_endLabels:true})});
+
+  /* top cqi */
+  const tc=[...rows].filter(r=>r.cqi!=null).sort((a,b)=>b.cqi-a.cqi).slice(0,10);
+  mk('chTopCQI',{type:'bar',data:{labels:tc.map((r,i)=>`${i+1}  ${r.mun}`),
+    datasets:[{data:tc.map(r=>r.cqi),backgroundColor:C.purple,borderRadius:3,barPercentage:.7}]},
+    options:Object.assign(hbarOpts('CQI (índice competitivo)'),{_endLabels:true})});
+
+  /* matrix */
+  const quad={id:'quad',beforeDatasetsDraw(ch){if(!ch.options._quad)return;const{ctx,chartArea:a,scales:{x,y}}=ch;
+    const x5=x.getPixelForValue(5),y50=y.getPixelForValue(50);ctx.save();
+    ctx.fillStyle='rgba(61,155,87,.07)';ctx.fillRect(a.left,a.top,a.right-a.left,y50-a.top);
+    ctx.fillStyle='rgba(206,59,77,.06)';ctx.fillRect(x5,y50,a.right-x5,a.bottom-y50);
+    ctx.strokeStyle='#C8CFDA';ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(x5,a.top);ctx.lineTo(x5,a.bottom);ctx.moveTo(a.left,y50);ctx.lineTo(a.right,y50);ctx.stroke();
+    ctx.setLineDash([]);ctx.font='700 9px "Segoe UI"';
+    ctx.fillStyle='#3D9B57';ctx.fillText('ALTA OPORTUNIDAD / BAJA SATURACIÓN',a.left+6,a.top+12);
+    ctx.textAlign='right';ctx.fillText('ALTA OPORTUNIDAD / ALTA SATURACIÓN',a.right-6,a.top+12);
+    ctx.fillStyle='#CE3B4D';ctx.fillText('BAJA OPORTUNIDAD / ALTA SATURACIÓN',a.right-6,a.bottom-8);
+    ctx.textAlign='left';ctx.fillStyle='#B8860B';ctx.fillText('BAJA OPORTUNIDAD / BAJA SATURACIÓN',a.left+6,a.bottom-8);
+    ctx.restore();}};
+  if(!Chart.registry.plugins.get('quad'))Chart.register(quad);
+  const mrows=rows.filter(r=>r.sat!=null&&r.score!=null);
+  mk('chMatrix',{type:'bubble',data:{datasets:[{
+      data:mrows.map(r=>({x:Math.min(r.sat,10),y:r.score,r:4+(r.gapQ||0)/8,_r:r})),
+      backgroundColor:mrows.map(r=>alpha(diagColor(r.diag),.7)),
+      borderColor:mrows.map(r=>diagColor(r.diag)),borderWidth:1.3}]},
+    options:{_quad:true,responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=c.raw._r;
+        return [` ${r.mun}: ${r.diag}`,` Score ${fmt(r.score)} | Saturación ${fmt(r.sat)}`];}}}},
+      scales:{x:{min:0,max:10,title:{display:true,text:'SATURACIÓN (Retail × 10,000 hogares)',font:{weight:'700',size:9.5}},grid:{display:false}},
+              y:{min:0,max:100,title:{display:true,text:'OPPORTUNITY SCORE',font:{weight:'700',size:9.5}},grid:{color:'#EDF0F5'}}}}});
+  $('legDiag').innerHTML='<b style="font-size:10.5px">DIAGNÓSTICO:</b>'+Object.entries(DIAG_COLORS).map(([k,c])=>`<span><i class="dot" style="background:${c}"></i>${k}</span>`).join('');
+
+  /* donut */
+  const counts={};rows.forEach(r=>{const d=r.diag||'Sin dato';counts[d]=(counts[d]||0)+1});
+  const dl=Object.keys(DIAG_COLORS).filter(k=>counts[k]);
+  mk('chDonut',{type:'doughnut',data:{labels:dl,datasets:[{data:dl.map(k=>counts[k]),
+      backgroundColor:dl.map(k=>DIAG_COLORS[k]),borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed} (${fmt(c.parsed/rows.length*100)}%)`}}}}});
+  $('legDonut').innerHTML=dl.map(k=>`<span><i class="dot" style="background:${DIAG_COLORS[k]}"></i>${k} — <b>${counts[k]} (${fmt(counts[k]/rows.length*100)}%)</b></span>`).join('')
+    +`<span style="margin-top:4px;font-weight:800">Total: ${rows.length} municipios</span>`;
+
+  /* resumen dept */
+  const byDep={};rows.forEach(r=>{(byDep[r.dep]=byDep[r.dep]||[]).push(r)});
+  const deps=Object.entries(byDep).map(([d,rs])=>({d,n:rs.length,
+      s:rs.reduce((a,r)=>a+(r.score||0),0)/rs.length,
+      g:rs.filter(r=>r.gapQ!=null).length?rs.filter(r=>r.gapQ!=null).reduce((a,r)=>a+r.gapQ,0)/rs.filter(r=>r.gapQ!=null).length:null}))
+    .sort((a,b)=>b.s-a.s);
+  const allS=rows.map(r=>r.score).filter(v=>v!=null),allG=rows.map(r=>r.gapQ).filter(v=>v!=null);
+  $('tblDep').innerHTML=`<thead><tr><th>Departamento</th><th class="r">Mercados</th><th class="r">Opp. Score prom.</th><th class="r">Opp. Gap Cual. prom.</th></tr></thead><tbody>`+
+    deps.map(x=>`<tr><td>${x.d}</td><td class="r">${x.n}</td><td class="r">${fmt(x.s)}</td><td class="r">${x.g==null?'—':fmt(x.g)}</td></tr>`).join('')+
+    `<tr class="total"><td>TOTAL</td><td class="r">${rows.length}</td><td class="r">${fmt(allS.reduce((a,b)=>a+b,0)/(allS.length||1))}</td><td class="r">${fmt(allG.reduce((a,b)=>a+b,0)/(allG.length||1))}</td></tr></tbody>`;
+
+  /* strategic panel */
+  const maxOf=(k)=>rows.reduce((m,r)=>r[k]!=null&&r[k]>m?r[k]:m,0);
+  $('tblStrat').innerHTML=
+    Object.entries(DIAG_COLORS).filter(([k])=>counts[k]).map(([k,c])=>`<tr><td><i class="dot" style="background:${c}"></i>${k}</td><td class="r"><b>${counts[k]}</b></td></tr>`).join('')+
+    `<tr style="border-top:2px solid var(--navy)"><td><b>TOTAL</b></td><td class="r"><b>${rows.length}</b></td></tr>`+
+    `<tr><td>Opportunity Score máximo</td><td class="r"><b>${fmt0(maxOf('score'))}</b></td></tr>`+
+    `<tr><td>CQI máximo</td><td class="r"><b>${fmt0(maxOf('cqi'))}</b></td></tr>`+
+    `<tr><td>Opportunity Gap Cualitativo máximo</td><td class="r"><b>${fmt(maxOf('gapQ'))}</b></td></tr>`+
+    `<tr><td>Share máximo Unicomer</td><td class="r"><b>${fmt(maxOf('share')*100)}%</b></td></tr>`;
+
+  /* detalle top 15 */
+  const det=[...rows].filter(r=>r.gapQ!=null).sort((a,b)=>b.gapQ-a.gapQ).slice(0,15);
+  $('tblDetalle').innerHTML=`<thead><tr><th>#</th><th>Municipio</th><th>Departamento</th>
+    <th class="r">Opportunity Score (0–100)</th><th class="r">Saturación (1–10)</th><th class="r">CQI (0–200)</th>
+    <th class="r">Share Unicomer (%)</th><th class="r">Opp. Gap Ajustado (0–100)</th><th class="r">Opp. Gap Cualitativo (0–100)</th>
+    <th>Diagnóstico Estratégico</th></tr></thead><tbody>`+
+    det.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r.mun}</b></td><td>${r.dep}</td>
+      <td class="r">${fmt(r.score)}</td><td class="r">${fmt(r.sat)}</td><td class="r">${fmt0(r.cqi)}</td>
+      <td class="r">${pct(r.share)}</td><td class="r">${fmt(r.gapA)}</td><td class="r"><b>${fmt(r.gapQ)}</b></td>
+      <td><span class="tag" style="background:${diagColor(r.diag)}">${r.diag||'Sin dato'}</span></td></tr>`).join('')+'</tbody>';
+}
+
+/* ---------- TAB 2 ---------- */
+function tab2(rows){
+  const rk=[...rows].sort((a,b)=>b.score-a.score).slice(0,20);
+  mk('chRankScore',{type:'bar',data:{labels:rk.map(r=>r.mun),
+    datasets:[{data:rk.map(r=>r.score),backgroundColor:rk.map(r=>scoreColor(r.score)),borderRadius:3,barPercentage:.72}]},
+    options:Object.assign(hbarOpts('Opportunity Score (0–100)'),{_endLabels:true})});
+
+  const CLAS_COLORS={'Mercado prioritario':C.green,'Mercado con alto potencial':C.blue,'Mercado secundario/selectivo':C.orange,'Baja prioridad':C.gray};
+  mk('chScorePob',{type:'bubble',data:{datasets:[{
+      data:rows.map(r=>({x:r.pob/1000,y:r.score,r:4+Math.sqrt(r.pob)/60,_r:r})),
+      backgroundColor:rows.map(r=>alpha(CLAS_COLORS[r.clas]||C.gray,.65)),
+      borderColor:rows.map(r=>CLAS_COLORS[r.clas]||C.gray),borderWidth:1.2}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=c.raw._r;return ` ${r.mun}: ${fmt0(r.pob)} hab., score ${fmt(r.score)}`}}}},
+      scales:{x:{type:'logarithmic',title:{display:true,text:'Población (miles, esc. log.)',font:{weight:'700',size:9.5}},grid:{color:'#EDF0F5'}},
+              y:{title:{display:true,text:'Opportunity Score',font:{weight:'700',size:9.5}},grid:{color:'#EDF0F5'}}}}});
+
+  const cc={};rows.forEach(r=>cc[r.clas]=(cc[r.clas]||0)+1);
+  const ck=Object.keys(CLAS_COLORS).filter(k=>cc[k]);
+  mk('chClas',{type:'bar',data:{labels:ck,datasets:[{data:ck.map(k=>cc[k]),
+      backgroundColor:ck.map(k=>CLAS_COLORS[k]),borderRadius:4,barPercentage:.6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:9.5},maxRotation:18}},y:{grid:{color:'#EDF0F5'},ticks:{precision:0}}}}});
+
+  const ta=[...rows].sort((a,b)=>b.score-a.score);
+  $('tblAtractivo').innerHTML=`<thead><tr><th>#</th><th>Municipio</th><th>Departamento</th><th>Tipo de mercado</th>
+    <th class="r">Población</th><th class="r">Opportunity Score</th><th>Clasificación</th><th>Caracterización</th></tr></thead><tbody>`+
+    ta.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r.mun}</b></td><td>${r.dep}</td><td>${r.tipo}</td>
+      <td class="r">${fmt0(r.pob)}</td><td class="r"><b style="color:${scoreColor(r.score)}">${fmt(r.score)}</b></td>
+      <td><span class="tag" style="background:${CLAS_COLORS[r.clas]||C.gray}">${r.clas}</span></td>
+      <td style="max-width:340px">${r.car||''}</td></tr>`).join('')+'</tbody>';
+}
+
+/* ---------- TAB 3 ---------- */
+function tab3(rows){
+  const tc=[...rows].filter(r=>r.cqi!=null).sort((a,b)=>b.cqi-a.cqi).slice(0,15);
+  mk('chCQIRank',{type:'bar',data:{labels:tc.map(r=>r.mun),
+    datasets:[{data:tc.map(r=>r.cqi),backgroundColor:C.purple,borderRadius:3,barPercentage:.7}]},
+    options:Object.assign(hbarOpts('CQI (0–200)'),{_endLabels:true})});
+
+  const tm=[...rows].sort((a,b)=>(b.comp||0)-(a.comp||0)).slice(0,15);
+  mk('chCompMix',{type:'bar',data:{labels:tm.map(r=>r.mun),datasets:[
+      {label:'Cadenas nacionales',data:tm.map(r=>r.cnac||0),backgroundColor:C.navy,barPercentage:.7},
+      {label:'Regionales / locales',data:tm.map(r=>r.creg||0),backgroundColor:C.crimson,barPercentage:.7}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:11,font:{size:10.5}}}},
+      scales:{x:{stacked:true,grid:{color:'#EDF0F5'},title:{display:true,text:'Nº de competidores',font:{weight:'700',size:10}}},
+              y:{stacked:true,grid:{display:false}}}}});
+
+  const sr=rows.filter(r=>r.sat!=null&&r.cqi!=null);
+  mk('chSatCQI',{type:'bubble',data:{datasets:[{
+      data:sr.map(r=>({x:Math.min(r.sat,10),y:r.cqi,r:4+(r.retail||0)/4,_r:r})),
+      backgroundColor:sr.map(r=>alpha(scoreColor(r.score),.6)),
+      borderColor:sr.map(r=>scoreColor(r.score)),borderWidth:1.2}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=c.raw._r;return ` ${r.mun}: CQI ${fmt0(r.cqi)}, saturación ${fmt(r.sat)}, ${fmt0(r.retail)} tiendas`}}}},
+      scales:{x:{min:0,max:10,title:{display:true,text:'Saturación (1–10)',font:{weight:'700',size:9.5}},grid:{color:'#EDF0F5'}},
+              y:{title:{display:true,text:'CQI',font:{weight:'700',size:9.5}},grid:{color:'#EDF0F5'}}}}});
+
+  const cqTag=t=>({'Muy alta':C.crimson,'Alta':C.orange,'Media':C.yellow,'Baja':C.green}[t]||C.gray);
+  const tr=[...rows].sort((a,b)=>(b.cqi||0)-(a.cqi||0));
+  $('tblComp').innerHTML=`<thead><tr><th>Municipio</th><th class="r">Nac.</th><th class="r">Reg./Loc.</th>
+    <th class="r">Total comp.</th><th class="r">CQI</th><th>Intensidad</th></tr></thead><tbody>`+
+    tr.map(r=>`<tr><td><b>${r.mun}</b></td><td class="r">${fmt0(r.cnac)}</td><td class="r">${fmt0(r.creg)}</td>
+      <td class="r">${fmt0(r.comp)}</td><td class="r"><b>${fmt0(r.cqi)}</b></td>
+      <td><span class="tag" style="background:${cqTag(r.cqiTxt)}">${r.cqiTxt||'s/d'}</span></td></tr>`).join('')+'</tbody>';
+}
+
+/* ---------- TAB 4 ---------- */
+function tab4(rows){
+  const pr=rows.filter(r=>r.gapQ!=null&&r.score!=null);
+  mk('chPrio',{type:'bubble',data:{datasets:[{
+      data:pr.map(r=>({x:r.score,y:r.gapQ,r:5+(r.pob||0)/120000,_r:r})),
+      backgroundColor:pr.map(r=>alpha(diagColor(r.diag),.65)),
+      borderColor:pr.map(r=>diagColor(r.diag)),borderWidth:1.3}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const r=c.raw._r;
+        return [` ${r.mun} (${r.dep})`,` Score ${fmt(r.score)} | Gap Cual. ${fmt(r.gapQ)} | ${r.diag}`];}}}},
+      scales:{x:{title:{display:true,text:'Opportunity Score (atractivo)',font:{weight:'700',size:9.5}},grid:{color:'#EDF0F5'}},
+              y:{title:{display:true,text:'Opportunity Gap Cualitativo (espacio)',font:{weight:'700',size:9.5}},grid:{color:'#EDF0F5'}}}}});
+
+  const tp=[...pr].sort((a,b)=>b.gapQ-a.gapQ).slice(0,12);
+  mk('chPrioBar',{type:'bar',data:{labels:tp.map(r=>r.mun),
+    datasets:[{data:tp.map(r=>r.gapQ),backgroundColor:tp.map(r=>scoreColor(r.score)),borderRadius:3,barPercentage:.72}]},
+    options:Object.assign(hbarOpts('Opportunity Gap Cualitativo'),{_endLabels:true})});
+
+  const tab=[...pr].sort((a,b)=>b.gapQ-a.gapQ).slice(0,20);
+  $('tblPrio').innerHTML=`<thead><tr><th>Prioridad</th><th>Municipio</th><th>Departamento</th>
+    <th class="r">Opp. Gap Cualitativo</th><th class="r">Opp. Score</th><th class="r">Share Unicomer</th>
+    <th class="r">CQI</th><th>Diagnóstico</th><th>Comentario ejecutivo</th></tr></thead><tbody>`+
+    tab.map((r,i)=>`<tr><td><b style="color:var(--crimson)">${i+1}</b></td><td><b>${r.mun}</b></td><td>${r.dep}</td>
+      <td class="r"><b>${fmt(r.gapQ)}</b></td><td class="r">${fmt(r.score)}</td><td class="r">${pct(r.share)}</td>
+      <td class="r">${fmt0(r.cqi)}</td><td><span class="tag" style="background:${diagColor(r.diag)}">${r.diag||'Sin dato'}</span></td>
+      <td style="max-width:320px">${r.com||''}</td></tr>`).join('')+'</tbody>';
+}
+
+/* ---------- TAB 5 ---------- */
+function tab5(rows){
+  const con=rows.filter(r=>(r.uni||0)>0), sin=rows.filter(r=>!(r.uni>0));
+  const tUni=rows.reduce((a,r)=>a+(r.uni||0),0), tRet=rows.reduce((a,r)=>a+(r.retail||0),0);
+  $('kpiCob').innerHTML=[
+    {t:'Tiendas Unicomer',v:fmt0(tUni),u:`en ${con.length} municipios`,bg:'var(--navy)'},
+    {t:'Share Unicomer global',v:tRet?fmt(tUni/tRet*100,1)+'%':'—',u:`de ${fmt0(tRet)} tiendas retail`,bg:'var(--crimson)'},
+    {t:'Mercados sin presencia',v:fmt0(sin.length),u:'municipios (espacio en blanco)',bg:'var(--orange)'},
+  ].map(k=>`<div class="kpi"><div class="ic" style="background:${k.bg}">🏬</div><div><h4>${k.t}</h4><div class="val">${k.v} <small>${k.u}</small></div></div></div>`).join('');
+
+  const sh=[...con].filter(r=>r.share!=null).sort((a,b)=>b.share-a.share);
+  mk('chShare',{type:'bar',data:{labels:sh.map(r=>r.mun),
+    datasets:[{data:sh.map(r=>r.share*100),backgroundColor:C.navy,borderRadius:3,barPercentage:.72}]},
+    options:Object.assign(hbarOpts('Share Unicomer (%)'),{_endLabels:true})});
+
+  const byDep={};rows.forEach(r=>{const d=byDep[r.dep]=byDep[r.dep]||{u:0,t:0};d.u+=r.uni||0;d.t+=r.retail||0});
+  const dk=Object.entries(byDep).sort((a,b)=>b[1].t-a[1].t).slice(0,10);
+  mk('chCobDep',{type:'bar',data:{labels:dk.map(([d])=>d),datasets:[
+      {label:'Unicomer',data:dk.map(([,v])=>v.u),backgroundColor:C.crimson,barPercentage:.65},
+      {label:'Otro retail',data:dk.map(([,v])=>v.t-v.u),backgroundColor:'#C3CBD8',barPercentage:.65}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:11,font:{size:10.5}}}},
+      scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:9.5},maxRotation:35}},
+              y:{stacked:true,grid:{color:'#EDF0F5'},title:{display:true,text:'Tiendas',font:{weight:'700',size:9.5}}}}}});
+
+  const sp=[...sin].sort((a,b)=>b.score-a.score);
+  $('tblSinPres').innerHTML=`<thead><tr><th>Municipio</th><th>Departamento</th><th class="r">Opp. Score</th><th class="r">Gap Cual.</th></tr></thead><tbody>`+
+    sp.map(r=>`<tr><td><b>${r.mun}</b></td><td>${r.dep}</td><td class="r"><b style="color:${scoreColor(r.score)}">${fmt(r.score)}</b></td><td class="r">${r.gapQ==null?'—':fmt(r.gapQ)}</td></tr>`).join('')+'</tbody>';
+}
+
+/* ---------- render ---------- */
+function render(){
+  const rows=filtered();
+  kpis(rows);
+  tab1(rows);tab2(rows);tab3(rows);tab4(rows);tab5(rows);
+}
+render();
+</script>
+</body>
+</html>
